@@ -1,0 +1,282 @@
+Source scan passed for 17 modules and 50 public theorems.
+$ lake env lean --version
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+exit 0
+
+$ lake build
+✔ [1550/1567] Built HiddenSpectrum.Basic
+✔ [1551/1567] Built HiddenSpectrum.Direction
+✔ [1552/1567] Built HiddenSpectrum.Polar
+✔ [1553/1567] Built HiddenSpectrum.Coordinates
+✔ [1554/1567] Built HiddenSpectrum.Family
+✔ [1555/1567] Built HiddenSpectrum.Octonions
+✔ [1556/1567] Built HiddenSpectrum.Gram
+✔ [1557/1567] Built HiddenSpectrum.Moore
+✔ [1558/1567] Built HiddenSpectrum.Adjoint
+✔ [1559/1567] Built HiddenSpectrum.Criterion
+✔ [1560/1567] Built HiddenSpectrum.Planar
+✔ [1561/1567] Built HiddenSpectrum.Orbit
+✔ [1562/1567] Built HiddenSpectrum.Shift
+✔ [1563/1567] Built HiddenSpectrum.Examples
+✔ [1564/1567] Built HiddenSpectrum.Geometry
+✔ [1565/1567] Built HiddenSpectrum.SphereCases
+✔ [1566/1567] Built HiddenSpectrum
+Build completed successfully.
+exit 0
+
+$ lake env lean -DwarningAsError=true Audit.lean
+def HiddenSpectrum.octMul : O → O → O :=
+fun a b => (a.1 * b.1 - star b.2 * a.2, b.2 * a.1 + a.2 * star b.1)
+def HiddenSpectrum.leftO : M3 → Q → Prop :=
+fun M l =>
+  ∃ v,
+    v ≠ 0 ∧
+      ∀ (i : Fin 3),
+        octMul (embed (M i 0)) (v 0) + octMul (embed (M i 1)) (v 1) + octMul (embed (M i 2)) (v 2) =
+          octMul (embed l) (v i)
+def HiddenSpectrum.leftH : M3 → Q → Prop :=
+fun M l => ∃ v, v ≠ 0 ∧ ∀ (i : Fin 3), M i 0 * v 0 + M i 1 * v 1 + M i 2 * v 2 = l * v i
+def HiddenSpectrum.hidden : M3 → Q → Prop :=
+fun M l => leftO M l ∧ ¬leftH M l
+def HiddenSpectrum.nonreal : Q → Prop :=
+fun l => l ≠ ↑l.re
+def HiddenSpectrum.hermitian : M3 → Prop :=
+fun M => ∀ (i j : Fin 3), star (M j i) = M i j
+def HiddenSpectrum.disc : M3 → Q → ℝ :=
+fun M l => gramDisc (M 0 0 - l) (M 0 1) (M 0 2) (M 1 0) (M 1 1 - l) (M 1 2) (M 2 0) (M 2 1) (M 2 2 - l)
+def HiddenSpectrum.gramDisc : Q → Q → Q → Q → Q → Q → Q → Q → Q → ℝ :=
+fun p b c d q a e f r =>
+  moore (colNorm p d e) (colNorm b q f) (colNorm c a r) (pair p d e b q f) (pair p d e c a r) (pair b q f c a r)
+def HiddenSpectrum.moore : ℝ → ℝ → ℝ → Q → Q → Q → ℝ :=
+fun p q r b c a =>
+  p * q * r - p * Quaternion.normSq a - q * Quaternion.normSq c - r * Quaternion.normSq b + 2 * (b * a * star c).re
+def HiddenSpectrum.directions : M3 → ℝ → ℝ → Q → Prop :=
+fun M x s y => axes (form (slice M x s)) y
+def HiddenSpectrum.axes : (Q → Q → ℝ) → Q → Prop :=
+fun B y =>
+  B y { re := 0, imI := 1, imJ := 0, imK := 0 } + B { re := 0, imI := 1, imJ := 0, imK := 0 } y = 0 ∧
+    B y { re := 0, imI := 0, imJ := 1, imK := 0 } + B { re := 0, imI := 0, imJ := 1, imK := 0 } y = 0 ∧
+      B y { re := 0, imI := 0, imJ := 0, imK := 1 } + B { re := 0, imI := 0, imJ := 0, imK := 1 } y = 0
+def HiddenSpectrum.form : Slice → Q → Q → ℝ :=
+fun S y z =>
+  let u := Quaternion.im y;
+  let v := Quaternion.im z;
+  dotQ u v * moore S.p S.q S.r S.B S.C S.A +
+    S.s *
+      (-(S.p * dotQ (flux u S.a) (flux v S.a)) - S.q * dotQ (flux u S.c) (flux v S.c) -
+          S.r * dotQ (flux u S.b) (flux v S.b) +
+        2 *
+          ((flux u S.b * flux v S.a * star S.C).re + (flux u S.b * S.A * star (flux v S.c)).re +
+            (S.B * flux u S.a * star (flux v S.c)).re))
+HiddenSpectrum.kernel_adjoint (p b c d q a e f r : Q) (hp : p ≠ 0) :
+  kernel p b c d q a e f r ↔ kernel (star p) (star d) (star e) (star b) (star q) (star f) (star c) (star a) (star r)
+'HiddenSpectrum.kernel_adjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.axes_iff (B : Q → Q → ℝ) (hL : ∀ (x y z : Q) (t : ℝ), B (x + t • y) z = B x z + t * B y z)
+  (hR : ∀ (x y z : Q) (t : ℝ), B x (y + t • z) = B x y + t * B x z)
+  (hi : ∀ (x y : Q), B x y = B (Quaternion.im x) (Quaternion.im y)) (y : Q) : (∀ (z : Q), B y z + B z y = 0) ↔ axes B y
+'HiddenSpectrum.axes_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.axes_neg (B : Q → Q → ℝ) (hL : ∀ (x y z : Q) (t : ℝ), B (x + t • y) z = B x z + t * B y z)
+  (hR : ∀ (x y z : Q) (t : ℝ), B x (y + t • z) = B x y + t * B x z) (y : Q) : axes B (-y) ↔ axes B y
+'HiddenSpectrum.axes_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.conj_hermitian {M : M3} (h : hermitian M) : hermitian (conjM M)
+'HiddenSpectrum.conj_hermitian' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.star_nonreal {l : Q} (h : nonreal l) : nonreal (star l)
+'HiddenSpectrum.star_nonreal' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.pivot {M : M3} {l : Q} (h : hermitian M) (hn : nonreal l) : M 0 0 - l ≠ 0
+'HiddenSpectrum.pivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.disc_nonneg {M : M3} {l : Q} (h : hermitian M) (hn : nonreal l) : 0 ≤ disc M l
+'HiddenSpectrum.disc_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.left_disc {M : M3} {l : Q} (h : hermitian M) (hn : nonreal l) : leftH M l ↔ disc M l = 0
+'HiddenSpectrum.left_disc' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.disc_star {M : M3} {l : Q} (h : hermitian M) (hn : nonreal l) : disc M l = 0 ↔ disc M (star l) = 0
+'HiddenSpectrum.disc_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.hidden_disc {M : M3} {l : Q} (h : hermitian M) (hn : nonreal l) :
+  HiddenSpectrum.hidden M l ↔ disc (conjM M) (star l) = 0 ∧ disc M l ≠ 0
+'HiddenSpectrum.hidden_disc' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.full_disc {M : M3} (h : hermitian M) (l : Q) :
+  nonreal l ∧ HiddenSpectrum.hidden M l ↔ nonreal l ∧ disc (conjM M) (star l) = 0 ∧ disc M l ≠ 0
+'HiddenSpectrum.full_disc' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.form_left (S : Slice) (x y z : Q) (t : ℝ) : form S (x + t • y) z = form S x z + t * form S y z
+'HiddenSpectrum.form_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.form_right (S : Slice) (x y z : Q) (t : ℝ) : form S x (y + t • z) = form S x y + t * form S x z
+'HiddenSpectrum.form_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.form_scale (S : Slice) (y : Q) (t : ℝ) : form S (t • y) (t • y) = t ^ 2 * form S y y
+'HiddenSpectrum.form_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.form_even (S : Slice) (y : Q) (hy : y.re = 0) (hs : Quaternion.normSq y = S.s) :
+  2 * form S y y = S.s * (tilted S y + tilted S (-y))
+'HiddenSpectrum.form_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.family_hidden (a b c d : ℝ) (l : Q) :
+  nonreal l ∧ HiddenSpectrum.hidden (family a b c d) l ↔
+    b ≠ 0 ∧ c = d - b ∧ l.imI = 0 ∧ l.imJ = 0 ∧ l.imK ≠ 0 ∧ (c - l.re) ^ 2 + l.imK ^ 2 = 2 * a ^ 2
+'HiddenSpectrum.family_hidden' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.family_infinitely_many (a b d : ℝ) (ha : a ≠ 0) (hb : b ≠ 0) :
+  ∃ f, Function.Injective f ∧ ∀ (n : ℕ), nonreal (f n) ∧ HiddenSpectrum.hidden (family a b (d - b) d) (f n)
+'HiddenSpectrum.family_infinitely_many' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.family_exists (a b c d : ℝ) :
+  (∃ l, nonreal l ∧ HiddenSpectrum.hidden (family a b c d) l) ↔ a ≠ 0 ∧ b ≠ 0 ∧ c = d - b
+'HiddenSpectrum.family_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.planar_example :
+  hermitian planar ∧
+    tau planar = 0 ∧
+      (∀ (t : ℝ), ¬HiddenSpectrum.hidden planar ↑t) ∧ nonreal planarValue ∧ HiddenSpectrum.hidden planar planarValue
+'HiddenSpectrum.planar_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.family_hermitian (a b c d : ℝ) : hermitian (family a b c d)
+'HiddenSpectrum.family_hermitian' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.family_conj (a b c d : ℝ) : conjM (family a b c d) = family (-a) (-b) c d
+'HiddenSpectrum.family_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.family_ordinary_disc_iff (a b c d : ℝ) (l : Q) (ha : a ≠ 0) (hl : nonreal l) :
+  disc (family a b c d) l = 0 ↔ c = d + b ∧ l.imI = 0 ∧ l.imJ = 0 ∧ (c - l.re) ^ 2 + l.imK ^ 2 = 2 * a ^ 2
+'HiddenSpectrum.family_ordinary_disc_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.family_disc_iff (a b c d : ℝ) (l : Q) :
+  nonreal l ∧ disc (conjM (family a b c d)) (star l) = 0 ∧ disc (family a b c d) l ≠ 0 ↔
+    b ≠ 0 ∧ c = d - b ∧ l.imI = 0 ∧ l.imJ = 0 ∧ l.imK ≠ 0 ∧ (c - l.re) ^ 2 + l.imK ^ 2 = 2 * a ^ 2
+'HiddenSpectrum.family_disc_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.family_infinite (a b d : ℝ) (ha : a ≠ 0) (hb : b ≠ 0) :
+  ∃ f,
+    Function.Injective f ∧
+      ∀ (n : ℕ),
+        nonreal (f n) ∧ disc (conjM (family a b (d - b) d)) (star (f n)) = 0 ∧ disc (family a b (d - b) d) (f n) ≠ 0
+'HiddenSpectrum.family_infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.form_im (S : Slice) (y z : Q) : form S y z = form S (Quaternion.im y) (Quaternion.im z)
+'HiddenSpectrum.form_im' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.form_nonneg {M : M3} (h : hermitian M) (x s : ℝ) (hs : 0 < s) (z : Q) : 0 ≤ form (slice M x s) z z
+'HiddenSpectrum.form_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.directions_iff {M : M3} (h : hermitian M) (x s : ℝ) (y : Q) (hy : y.re = 0)
+  (he : Quaternion.normSq y = s) (hs : 0 < s) : directions M x s y ↔ disc M (↑x + y) = 0
+'HiddenSpectrum.directions_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.hidden_sphere {M : M3} (h : hermitian M) (x s : ℝ) (y : Q) (hy : y.re = 0) (he : Quaternion.normSq y = s)
+  (hs : 0 < s) : HiddenSpectrum.hidden M (↑x + y) ↔ directions (conjM M) x s y ∧ ¬directions M x s y
+'HiddenSpectrum.hidden_sphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.nonreal_iff (l : Q) : nonreal l ↔ 0 < Quaternion.normSq (Quaternion.im l)
+'HiddenSpectrum.nonreal_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.hidden_iff {M : M3} (h : hermitian M) (l : Q) :
+  nonreal l ∧ HiddenSpectrum.hidden M l ↔
+    0 < Quaternion.normSq (Quaternion.im l) ∧
+      directions (conjM M) l.re (Quaternion.normSq (Quaternion.im l)) (Quaternion.im l) ∧
+        ¬directions M l.re (Quaternion.normSq (Quaternion.im l)) (Quaternion.im l)
+'HiddenSpectrum.hidden_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.hidden_conjugate {M : M3} {l : Q} (h : hermitian M) (hn : nonreal l) :
+  HiddenSpectrum.hidden M (star l) ↔ HiddenSpectrum.hidden M l
+'HiddenSpectrum.hidden_conjugate' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.gram_positive (p b c d q a e f r : Q) :
+  positive (colNorm p d e) (colNorm b q f) (colNorm c a r) (pair p d e b q f) (pair p d e c a r) (pair b q f c a r)
+'HiddenSpectrum.gram_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.gram_kernel (p b c d q a e f r : Q) :
+  kernel p b c d q a e f r ↔
+    kernel (↑(colNorm p d e)) (pair p d e b q f) (pair p d e c a r) (star (pair p d e b q f)) (↑(colNorm b q f))
+      (pair b q f c a r) (star (pair p d e c a r)) (star (pair b q f c a r)) ↑(colNorm c a r)
+'HiddenSpectrum.gram_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.moore_zero (p q r : ℝ) (b c a : Q) (hp : 0 < p) :
+  kernel (↑p) b c (star b) (↑q) a (star c) (star a) ↑r ↔ moore p q r b c a = 0
+'HiddenSpectrum.moore_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.moore_nonneg (p q r : ℝ) (b c a : Q) (hp : 0 < p) (h : positive p q r b c a) : 0 ≤ moore p q r b c a
+'HiddenSpectrum.moore_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.hidden_split (M : M3) (l : Q) : HiddenSpectrum.hidden M l ↔ leftH (conjM M) (star l) ∧ ¬leftH M l
+'HiddenSpectrum.hidden_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.leftH_iff (M : M3) (l : Q) : leftH M l ↔ shiftedKernel M l
+'HiddenSpectrum.leftH_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.orbit_infinite (B C : Q → Q → ℝ) (hBL : ∀ (x y z : Q) (t : ℝ), B (x + t • y) z = B x z + t * B y z)
+  (hBR : ∀ (x y z : Q) (t : ℝ), B x (y + t • z) = B x y + t * B x z)
+  (hCL : ∀ (x y z : Q) (t : ℝ), C (x + t • y) z = C x z + t * C y z)
+  (hCR : ∀ (x y z : Q) (t : ℝ), C x (y + t • z) = C x y + t * C x z) (y z : Q) (hy : y.re = 0) (hz : z.re = 0)
+  (he : Quaternion.normSq y = Quaternion.normSq z) (hp : 0 < Quaternion.normSq y) (hne : y ≠ z) (hneg : y ≠ -z)
+  (hP : axes B y ∧ ¬axes C y) (hQ : axes B z ∧ ¬axes C z) :
+  ∃ f,
+    Function.Injective f ∧
+      ∀ (n : ℕ), (f n).re = 0 ∧ Quaternion.normSq (f n) = Quaternion.normSq y ∧ axes B (f n) ∧ ¬axes C (f n)
+'HiddenSpectrum.orbit_infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.planar_hermitian : hermitian planar
+'HiddenSpectrum.planar_hermitian' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.planar_tau : tau planar = 0
+'HiddenSpectrum.planar_tau' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.planar_nonreal : nonreal planarValue
+'HiddenSpectrum.planar_nonreal' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.planar_no_real (t : ℝ) : ¬HiddenSpectrum.hidden planar ↑t
+'HiddenSpectrum.planar_no_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.planar_disc : disc (conjM planar) (star planarValue) = 0 ∧ disc planar planarValue = 16
+'HiddenSpectrum.planar_disc' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.polar_zero (B : Q → Q → ℝ) (hL : ∀ (x y z : Q) (t : ℝ), B (x + t • y) z = B x z + t * B y z)
+  (hR : ∀ (x y z : Q) (t : ℝ), B x (y + t • z) = B x y + t * B x z) (hpos : ∀ (x : Q), 0 ≤ B x x) (y : Q) :
+  B y y = 0 ↔ ∀ (z : Q), B y z + B z y = 0
+'HiddenSpectrum.polar_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.disc_tilted {M : M3} (h : hermitian M) (x s : ℝ) (y : Q) (hy : y.re = 0) (hs : Quaternion.normSq y = s) :
+  disc M (↑x + y) = tilted (slice M x s) y
+'HiddenSpectrum.disc_tilted' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.on_sphere_nonreal (x : ℝ) (y : Q) (hy : y.re = 0) (hn : 0 < Quaternion.normSq y) : nonreal (↑x + y)
+'HiddenSpectrum.on_sphere_nonreal' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.sphere_eval {M : M3} (h : hermitian M) (x s : ℝ) (y : Q) (hy : y.re = 0) (hs : Quaternion.normSq y = s) :
+  2 * form (slice M x s) y y = s * (disc M (↑x + y) + disc M (star (↑x + y)))
+'HiddenSpectrum.sphere_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.sphere_test {M : M3} (h : hermitian M) (x s : ℝ) (y : Q) (hy : y.re = 0) (hs : Quaternion.normSq y = s)
+  (hpos : 0 < s) : 0 ≤ form (slice M x s) y y ∧ (form (slice M x s) y y = 0 ↔ disc M (↑x + y) = 0)
+'HiddenSpectrum.sphere_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.two_directions {M : M3} (h : hermitian M) (x s : ℝ) (hs : 0 < s) (y z : Q) (hy : onSlice M x s y)
+  (hz : onSlice M x s z) (hne : y ≠ z) (hneg : y ≠ -z) : ∃ f, Function.Injective f ∧ ∀ (n : ℕ), onSlice M x s (f n)
+'HiddenSpectrum.two_directions' depends on axioms: [propext, Classical.choice, Quot.sound]
+HiddenSpectrum.sphere_cases {M : M3} (h : hermitian M) (x s : ℝ) (hs : 0 < s) :
+  (∀ (y : Q), ¬onSlice M x s y) ∨
+    (∃ y, y ≠ -y ∧ ∀ (z : Q), onSlice M x s z ↔ z = y ∨ z = -y) ∨
+      ∃ f, Function.Injective f ∧ ∀ (n : ℕ), onSlice M x s (f n)
+'HiddenSpectrum.sphere_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS transitive axiom audit for 207 declarations, union [propext, Quot.sound, Classical.choice]
+exit 0
+
+$ lake env lean -DwarningAsError=true --run Replay.lean
+HiddenSpectrum.Basic  14 declarations
+HiddenSpectrum.Octonions  13 declarations
+HiddenSpectrum.Adjoint  11 declarations
+HiddenSpectrum.Gram  9 declarations
+HiddenSpectrum.Moore  23 declarations
+HiddenSpectrum.Criterion  10 declarations
+HiddenSpectrum.Family  32 declarations
+  identical theorem HiddenSpectrum.conjM.eq_1
+  identical theorem HiddenSpectrum.colNorm.eq_1
+  identical theorem HiddenSpectrum.moore.eq_1
+  identical theorem HiddenSpectrum.pair.eq_1
+HiddenSpectrum.Planar  25 declarations
+  identical theorem HiddenSpectrum.disc.eq_1
+  identical theorem HiddenSpectrum.colNorm.eq_1
+  identical theorem HiddenSpectrum.moore.eq_1
+  identical theorem HiddenSpectrum.pair.eq_1
+  identical theorem HiddenSpectrum.gramDisc.eq_1
+HiddenSpectrum.Examples  4 declarations
+HiddenSpectrum.Direction  48 declarations
+  identical theorem HiddenSpectrum.moore.eq_1
+HiddenSpectrum.Shift  9 declarations
+  identical theorem HiddenSpectrum.disc.eq_1
+  identical theorem HiddenSpectrum.gramDisc.eq_1
+HiddenSpectrum.Polar  1 declarations
+HiddenSpectrum.Coordinates  4 declarations
+HiddenSpectrum.Geometry  8 declarations
+HiddenSpectrum.Orbit  5 declarations
+HiddenSpectrum.SphereCases  3 declarations
+HiddenSpectrum  0 declarations
+219 entries, 12 identical repeats
+PASS kernel replay, 17 modules, 207 declarations, 148 theorem declarations
+exit 0
+
+SHA-256 of verification inputs
+84f59e053eaf555724283d29dd078539ebc5344f20953330ddbf586b9fa3c52c  HiddenSpectrum.lean
+ccb1db4fe7eb650a58541e605a125597aa57e5d0105d845ca1f1fb0db908d86d  HiddenSpectrum/Adjoint.lean
+c8283fcb6a793100a0f007497277a598f91f4c069321b6514a9ac62f17beca97  HiddenSpectrum/Basic.lean
+3316660e78095ae6744a53fa308c66c0e1c15ab865a3daf297450e2cbe37b438  HiddenSpectrum/Coordinates.lean
+57a42e2d1bd3d18590850c37ce2231244b8746322337f165f83a5b12567616a2  HiddenSpectrum/Criterion.lean
+1024842a92d142941b1d13237d709d7230b2ad435398ed2a14f491f3e994b73e  HiddenSpectrum/Direction.lean
+fec029fc713f3eee4b84c977bc2a7add96f3394bc235f9f35dd58557955a9caf  HiddenSpectrum/Examples.lean
+a26f8170f94b0af725a9487e82243108b8d91e8c72c72e83f39b3480a2914d61  HiddenSpectrum/Family.lean
+e486c71951dc8abd0c1d08d3012e44f4c2516f6a242dc73f5111d3e2b6cbe1a9  HiddenSpectrum/Geometry.lean
+489f7ae3ada1e19d979ae13bfc507b8cd2ba9c38ff8b1a616a964207030f88ed  HiddenSpectrum/Gram.lean
+d62779f73d024f3bfc38693ffbc31107282c495211573abd76692569a28346e0  HiddenSpectrum/Moore.lean
+cd202107ca34c65fe902a5b6b06ecfc82ca9a32808c9e963eb2e0ab29cab0bf4  HiddenSpectrum/Octonions.lean
+dedaf824961f157caccef40468d3cce1be0ada5e64abebd69db2a0dfa14695a8  HiddenSpectrum/Orbit.lean
+9c5cf1ddca4b781c93c1d1cf6ee46b5ae94cb17178fb41057aa5c7bba63b75ae  HiddenSpectrum/Planar.lean
+82587e6b246ede369ea3f070248b40f3a0921352e731b79abf564e7f81d45f9e  HiddenSpectrum/Polar.lean
+469adf712e0f0431d6c29f834ca60ff4f40cdbfab4e88a14b36f86f49d9ce3ee  HiddenSpectrum/Shift.lean
+8fd29abf4756b5f36b695025b33de87aa7bfc6a38c2b5585d0d7c6ae5c6d0266  HiddenSpectrum/SphereCases.lean
+0b882f92dbd22a7dda92e6b5fa7a70fcab744a9593b529fc1f19bd5afe9157a2  Audit.lean
+3dbd9bc1f3b9dc59d65113d0f149cf64026eb880580754223fd2bdc9638c83c1  Replay.lean
+55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea  lean-toolchain
+cf499b58ab3255dda81b88793c9b0a4e092c35bfdf856e2955235da98e39e517  lakefile.toml
+426f92efd7b89c61c9bfec1ec229e63823d198284f3bb376e749e39085f384de  lake-manifest.json
+2f867da2090b6c171537ef8876ef77114852170c0713e825376a089ae6219b41  verify.py
+PASS all checks
