@@ -1,5 +1,7 @@
 # The nonreal hidden left spectrum in order three
 
+**Literature update · 24 December 2026.** Two contemporary approaches also address Question 6.13(2). [Mingon Kim](https://aixiv.online/abs/2612.04403) bounds the number of hidden eigenvalues along an open ray. [Zixuan He's registered abstract](https://api.datacite.org/dois/10.5281/zenodo.25130644) gives a polynomial test for fixed imaginary direction. The comparison with He uses the abstract only. This work fixes real part and radius and describes the entire set of directions on the resulting sphere.
+
 [中文说明](README.zh-CN.md) · [Research note and formulas](NOTE.md) · [Claim map](CLAIMS.md) · [Lean check transcript](verification/check.txt)
 
 This repository gives an explicit set description for [Shezifi and Vishkautsan, Question 6.13(2)](https://arxiv.org/html/2612.13949v1#S6.SS4). Given a Hermitian $3\times3$ quaternionic matrix $M$, which **nonreal quaternions** become left eigenvalues when the eigenvector is allowed to have octonionic entries?
