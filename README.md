@@ -1,10 +1,12 @@
-# The nonreal hidden left spectrum in order three
+# Hidden left eigenvalues of 3 × 3 quaternionic Hermitian matrices
 
-**Literature update · 24 December 2026.** Two contemporary approaches also address Question 6.13(2). [Mingon Kim](https://aixiv.online/abs/2612.04403) bounds the number of hidden eigenvalues along an open ray. [Zixuan He's registered abstract](https://api.datacite.org/dois/10.5281/zenodo.25130644) gives a polynomial test for fixed imaginary direction. The comparison with He uses the abstract only. This work fixes real part and radius and describes the entire set of directions on the resulting sphere.
+A hidden left eigenvalue here is a quaternion that admits a nonzero octonionic eigenvector but no nonzero quaternionic one. For each real part and positive imaginary radius, two real linear systems determine the full set of such nonreal values for a $3\times3$ quaternionic Hermitian matrix.
+
+This gives an explicit description for [Shezifi and Vishkautsan, Question 6.13(2)](https://arxiv.org/html/2612.13949v1#S6.SS4). The set on each sphere is empty, an antipodal pair, or infinite.
 
 [中文说明](README.zh-CN.md) · [Research note and formulas](NOTE.md) · [Claim map](CLAIMS.md) · [Lean check transcript](verification/check.txt)
 
-This repository gives an explicit set description for [Shezifi and Vishkautsan, Question 6.13(2)](https://arxiv.org/html/2612.13949v1#S6.SS4). Given a Hermitian $3\times3$ quaternionic matrix $M$, which **nonreal quaternions** become left eigenvalues when the eigenvector is allowed to have octonionic entries?
+**Literature update · 24 December 2026.** Two contemporary approaches also address Question 6.13(2). [Mingon Kim](https://aixiv.online/abs/2612.04403) bounds the number of hidden eigenvalues along an open ray. [Zixuan He's registered abstract](https://api.datacite.org/dois/10.5281/zenodo.25130644) gives a polynomial test for fixed imaginary direction. The comparison with He uses the abstract only. This work fixes real part and radius and describes the entire set of directions on the resulting sphere.
 
 ## Result
 
@@ -14,7 +16,7 @@ $$
 y\in K_{\bar M}(x,s)\setminus K_M(x,s),\qquad |y|^2=s.
 $$
 
-The surviving directions on each such sphere are empty, one antipodal pair, or infinite. The note also gives a scalar test, a four-parameter family whose nonreal hidden values form a circle with its real points removed under an exact parameter condition, and a matrix with a nonreal hidden left eigenvalue but no real hidden left eigenvalue.
+The note also gives a scalar test, a four-parameter family whose nonreal hidden values form a circle with its real points removed under an exact parameter condition, and a matrix with a nonreal hidden left eigenvalue but no real hidden left eigenvalue.
 
 | Read the formal statement | What it establishes |
 |---|---|
